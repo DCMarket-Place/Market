@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DCMarketPlace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#061012;
+      --bg-2:#0a1719;
+      --surface:rgba(255,255,255,0.05);
+      --surface-2:rgba(255,255,255,0.08);
+      --border:rgba(255,255,255,0.10);
+      --text:#eefcf9;
+      --muted:#9db8b1;
+      --primary:#0f8f82;
+      --primary-2:#25b9a7;
+      --accent:#6ef2c4;
+      --accent-2:#57d7c7;
+      --danger:#ff8f96;
+      --warning:#ffd38a;
+      --shadow:0 24px 80px rgba(0,0,0,.42);
+      --radius:24px;
+      --max:1200px;
+      --trans:320ms cubic-bezier(.22,1,.36,1);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(110,242,196,.10), transparent 24%),
+        radial-gradient(circle at 85% 12%, rgba(15,143,130,.16), transparent 28%),
+        radial-gradient(circle at 72% 70%, rgba(87,215,199,.10), transparent 26%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size:34px 34px;
+      mask-image:radial-gradient(circle at center, black 40%, transparent 85%);
+      pointer-events:none;
+      opacity:.35;
+    }
+    a{text-decoration:none;color:inherit}
+    .container{width:min(calc(100% - 32px),var(--max));margin:0 auto}
+    .nav{
+      position:sticky;top:0;z-index:100;
+      background:rgba(6,16,18,.62);
+      backdrop-filter:blur(18px);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      transition:var(--trans);
+    }
+    .nav.scrolled{background:rgba(6,16,18,.86);border-color:rgba(255,255,255,.10)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:46px;height:46px;border-radius:16px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      box-shadow:0 14px 30px rgba(37,185,167,.22);
+      color:#07101a;font-weight:800;font-family:Outfit,sans-serif;font-size:20px;
+      transform:translateZ(0);
+      animation:floaty 6s ease-in-out infinite;
+    }
+    .brand h3{font-family:Outfit,sans-serif;margin:0;font-size:18px;letter-spacing:.2px}
+    .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .menu{display:flex;gap:10px;flex-wrap:wrap}
+    .menu a{
+      padding:11px 16px;border-radius:999px;color:var(--muted);font-weight:500;
+      border:1px solid transparent;transition:var(--trans);position:relative;overflow:hidden;
+    }
+    .menu a:hover,.menu a.active{color:var(--text);border-color:var(--border);background:rgba(255,255,255,.05);transform:translateY(-1px)}
+    .page{display:none;animation:fadeUp .7s cubic-bezier(.22,1,.36,1) both}
+    .page.active{display:block}
+    .hero{padding:78px 0 36px;display:grid;grid-template-columns:1.15fr .9fr;gap:26px;align-items:center}
+    .eyebrow{
+      display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+      background:rgba(255,255,255,.05);border:1px solid var(--border);color:#d8fff4;font-size:14px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+    h1,h2,h3,h4{font-family:Outfit,sans-serif;margin:0}
+    h1{font-size:clamp(42px,6vw,78px);line-height:.96;margin:18px 0 18px;letter-spacing:-1.8px}
+    .gradient-text{background:linear-gradient(135deg,#f5fffd,#9be7d8 52%,#6ef2c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{font-size:18px;line-height:1.8;color:var(--muted);max-width:62ch}
+    .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:9px;
+      padding:14px 18px;border-radius:18px;font-weight:700;border:1px solid var(--border);transition:var(--trans);
+    }
+    .btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));border:none;box-shadow:0 14px 34px rgba(37,185,167,.22)}
+    .btn.secondary{background:rgba(255,255,255,.04)}
+    .btn:hover{transform:translateY(-2px) scale(1.008)}
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+      position:relative;overflow:hidden;
+    }
+    .panel::after{
+      content:"";position:absolute;inset:auto -20% -60% auto;width:220px;height:220px;
+      background:radial-gradient(circle, rgba(37,185,167,.16), transparent 65%);pointer-events:none;
+    }
+    .hero-card{padding:24px;transform-style:preserve-3d;transition:var(--trans)}
+    .hero-card:hover{transform:translateY(-3px) rotateX(1.2deg) rotateY(-1.2deg)}
+    .mini-tag,.tag{
+      display:inline-flex;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:600;
+      background:rgba(37,185,167,.12);border:1px solid rgba(255,255,255,.08);color:#d8fff4;
+    }
+    .kpi-box{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+    .mini{
+      padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+      transition:var(--trans)
+    }
+    .mini:hover{transform:translateY(-2px);background:rgba(255,255,255,.06)}
+    .mini strong{display:block;font-family:Outfit,sans-serif;font-size:24px;margin-top:6px}
+    .muted{color:var(--muted)}
+    .chart{height:220px;display:flex;align-items:flex-end;gap:12px;margin-top:20px}
+    .bar{
+      flex:1;border-radius:16px 16px 6px 6px;position:relative;overflow:hidden;
+      background:linear-gradient(180deg,var(--accent),var(--primary));
+      animation:growBar 1s ease both;
+      box-shadow:0 10px 24px rgba(37,185,167,.16);
+    }
+    .bar::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(255,255,255,.28), transparent 45%)}
+    .bar span{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted)}
+    .stat-grid,.shop-grid,.support-grid,.feature-grid{display:grid;gap:18px}
+    .stat-grid{grid-template-columns:repeat(4,1fr);margin:18px 0 70px}
+    .stat-card,.product,.support-card,.feature-card{padding:22px;transition:var(--trans)}
+    .stat-card:hover,.product:hover,.support-card:hover,.feature-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.14)}
+    .stat-num{font-family:Outfit,sans-serif;font-weight:800;font-size:32px}
+    .section{padding:16px 0 72px}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}
+    .section-head p{max-width:60ch;color:var(--muted)}
+    .feature-grid{grid-template-columns:repeat(3,1fr)}
+    .feature-icon{
+      width:50px;height:50px;border-radius:16px;display:grid;place-items:center;margin-bottom:14px;
+      background:linear-gradient(135deg, rgba(37,185,167,.22), rgba(110,242,196,.14));
+      border:1px solid rgba(255,255,255,.08);font-size:20px
+    }
+    .shop-grid{grid-template-columns:repeat(3,1fr)}
+    .product{min-height:100%;display:flex;flex-direction:column}
+    .product h3{font-size:24px;margin-top:14px}
+    .product .desc{margin-top:10px;color:var(--muted);line-height:1.7}
+    .price-wrap{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+    .price{font-family:Outfit,sans-serif;font-size:34px;font-weight:800;line-height:1}
+    .old-price{text-decoration:line-through;color:#ffb5b9;font-weight:700;opacity:.92}
+    .save{display:inline-flex;padding:6px 10px;border-radius:999px;background:rgba(110,242,196,.12);color:#caffec;font-size:12px;font-weight:700}
+    ul.clean{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:10px;color:var(--muted)}
+    ul.clean li::before{content:"• ";color:var(--accent)}
+    .product .btn{margin-top:auto}
+    .support-grid{grid-template-columns:repeat(3,1fr)}
+    .shop-tools{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+    .search-box{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--border);min-width:min(100%,360px)}
+    .search-box input{background:transparent;border:none;outline:none;color:var(--text);width:100%;font-size:15px}
+    .search-box input::placeholder{color:var(--muted)}
+    .filters{display:flex;gap:10px;flex-wrap:wrap}
+    .filter-btn{padding:10px 14px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);font-weight:700;cursor:pointer;transition:var(--trans)}
+    .filter-btn.active,.filter-btn:hover{background:rgba(37,185,167,.16);color:var(--text);transform:translateY(-1px)}
+    .steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .step-card{padding:22px}
+    .step-num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--accent));color:#08101a;font-family:Outfit,sans-serif;font-weight:800;margin-bottom:14px}
+    .contact-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+    .faq{display:grid;gap:14px;margin-top:26px}
+    .faq details{padding:18px 20px;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.04);transition:var(--trans)}
+    .faq details:hover{background:rgba(255,255,255,.05)}
+    .faq summary{cursor:pointer;font-weight:700;font-family:Outfit,sans-serif}
+    .footer{padding:28px 0 54px;color:var(--muted)}
+    .reveal{opacity:0;transform:translateY(22px);transition:820ms cubic-bezier(.22,1,.36,1)}
+    .reveal.in{opacity:1;transform:none}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+    @keyframes growBar{from{transform:scaleY(.2);transform-origin:bottom;opacity:.35}to{transform:scaleY(1);transform-origin:bottom;opacity:1}}
+    @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+    @media (max-width:1040px){
+      .hero,.shop-grid,.feature-grid,.support-grid,.stat-grid{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:720px){
+      .hero,.shop-grid,.feature-grid,.support-grid,.stat-grid,.kpi-box{grid-template-columns:1fr}
+      .nav-inner,.section-head{flex-direction:column;align-items:flex-start}
+      h1{font-size:44px}
+      .container{width:min(calc(100% - 24px),var(--max))}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+      .reveal{opacity:1;transform:none}
+    }
+  </style>
+</head>
+<body>
+    <nav class="nav" id="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="logo">DC</div>
+        <div>
+          <h3>DCMarketPlace</h3>
+          <p>Fast delivery • Clear pricing • Active support</p>
+        </div>
+      </div>
+      <div class="menu">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#shop" class="nav-link">Shop</a>
+        <a href="#support" class="nav-link">Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="reveal">
+          <div class="eyebrow"><span class="dot"></span> Trusted digital marketplace for Discord-related offers</div>
+          <h1><span class="gradient-text">DCMarketPlace</span> makes digital orders feel faster, cleaner, and easier to trust.</h1>
+          <p class="lead">We designed this storefront to feel premium and simple at the same time — clear product cards, visible discounts, fast order flow, and support that stays easy to reach before and after checkout.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="#shop">Open shop</a>
+            <a class="btn secondary" href="#support">Get support</a>
+          </div>
+        </div>
+
+        <div class="panel hero-card reveal">
+          <div class="mini-tag">Store activity snapshot</div>
+          <h3 style="margin-top:14px; font-size:28px;">Live-style performance</h3>
+          <div class="kpi-box">
+            <div class="mini"><div class="muted">Completed orders</div><strong class="count" data-target="12480">0</strong></div>
+            <div class="mini"><div class="muted">Average response time</div><strong>4 min</strong></div>
+            <div class="mini"><div class="muted">Repeat buyers</div><strong class="count" data-target="68" data-suffix="%">0</strong></div>
+            <div class="mini"><div class="muted">Resolved tickets</div><strong class="count" data-target="92" data-suffix="%">0</strong></div>
+          </div>
+          <div class="chart" aria-label="weekly activity chart">
+            <div class="bar" style="height:44%"><span>Mon</span></div>
+            <div class="bar" style="height:56%"><span>Tue</span></div>
+            <div class="bar" style="height:67%"><span>Wed</span></div>
+            <div class="bar" style="height:73%"><span>Thu</span></div>
+            <div class="bar" style="height:82%"><span>Fri</span></div>
+            <div class="bar" style="height:90%"><span>Sat</span></div>
+            <div class="bar" style="height:76%"><span>Sun</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid reveal">
+        <div class="panel stat-card"><div class="stat-num count" data-target="99.2" data-suffix="%">0</div><div class="muted">Fulfillment success rate</div></div>
+        <div class="panel stat-card"><div class="stat-num">24/7</div><div class="muted">Support coverage</div></div>
+        <div class="panel stat-card"><div class="stat-num count" data-target="8600" data-suffix="+">0</div><div class="muted">Returning customers</div></div>
+        <div class="panel stat-card"><div class="stat-num count" data-target="1500" data-suffix="+">0</div><div class="muted">Monthly support chats</div></div>
+      </div>
+
+      <section class="section">
+        <div class="section-head reveal">
+          <div>
+            <div class="mini-tag">Order flow</div>
+            <h2 style="font-size:36px;margin-top:12px;">How ordering works in 4 simple steps</h2>
+          </div>
+          <p>The storefront now explains the order path clearly so new visitors can understand the process before they buy anything.</p>
+        </div>
+
+        <div class="steps-grid" style="margin-bottom:28px;">
+          <article class="panel step-card reveal"><div class="step-num">1</div><h3>Choose product</h3><p class="muted">Open the shop and pick Nitro, Boosts, or Decor from the available offers.</p></article>
+          <article class="panel step-card reveal"><div class="step-num">2</div><h3>Open support</h3><p class="muted">Use the support route or contact buttons to continue with order confirmation.</p></article>
+          <article class="panel step-card reveal"><div class="step-num">3</div><h3>Confirm details</h3><p class="muted">Share the needed order details and confirm the correct item before payment.</p></article>
+          <article class="panel step-card reveal"><div class="step-num">4</div><h3>Receive delivery</h3><p class="muted">After confirmation, the order is completed through the stated delivery flow.</p></article>
+        </div>
+
+        <div class="section-head reveal">
+          <div>
+            <div class="mini-tag">About us</div>
+            <h2 style="font-size:36px;margin-top:12px;">A cleaner storefront with better visual trust.</h2>
+          </div>
+          <p>DCMarketPlace focuses on a smoother buying experience: easy-to-read pricing, polished product cards, strong support visibility, and a modern layout that feels reliable without clutter.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="panel feature-card reveal">
+            <div class="feature-icon">⚡</div>
+            <h3>Fast order flow</h3>
+            <p class="muted">Product options are grouped clearly so the storefront feels smoother, calmer, and easier to scan.</p>
+          </article>
+          <article class="panel feature-card reveal">
+            <div class="feature-icon">🛡️</div>
+            <h3>Visible reliability</h3>
+            <p class="muted">Support, pricing, and delivery expectations are shown in a more direct and reassuring format.</p>
+          </article>
+          <article class="panel feature-card reveal">
+            <div class="feature-icon">✨</div>
+            <h3>Premium design</h3>
+            <p class="muted">Softer motion, teal highlights, and calmer hover transitions create a more premium browsing feel.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <section id="shop" class="page">
+      <div class="section" style="padding-top:74px;">
+        <div class="section-head reveal">
+          <div>
+            <div class="mini-tag">Shop</div>
+            <h2 style="font-size:36px;margin-top:12px;">Updated offers and lower prices</h2>
+          </div>
+          <p>The shop now shows more products, clearer discount presentation, and revised pricing to make offers easier to compare at a glance.</p>
+        </div>
+
+        <div class="panel reveal" style="padding:22px;margin-bottom:22px;display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:center;">
+          <div>
+            <div class="mini-tag">Featured drop</div>
+            <h3 style="font-size:34px;margin-top:12px;">Nitro + Boost combo deals now stand out first</h3>
+            <p class="muted" style="margin-top:10px;line-height:1.8;">The shop now highlights stronger deals at the top so the storefront feels more like a real premium marketplace.</p>
+          </div>
+          <div class="panel" style="padding:18px;border-radius:20px;background:linear-gradient(135deg, rgba(15,143,130,.18), rgba(110,242,196,.12));">
+            <div class="tag">Hot deal</div>
+            <h4 style="font-size:26px;margin-top:12px;">Nitro Monthly</h4>
+            <div class="price-wrap"><span class="old-price">$9.99</span><span class="price">$7.5</span><span class="save">Featured</span></div>
+            <p class="muted">One of the strongest quick-buy offers on the page.</p>
+          </div>
+        </div>
+
+        <div class="shop-tools reveal">
+          <div class="search-box">
+            <span>🔎</span>
+            <input id="shopSearch" type="text" placeholder="Search products..." />
+          </div>
+          <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="nitro">Nitro</button>
+            <button class="filter-btn" data-filter="boost">Boosts</button>
+            <button class="filter-btn" data-filter="decor">Decor</button>
+            <button class="filter-btn" data-filter="gift">Gift Cards</button>
+            <button class="filter-btn" data-filter="setup">Setup</button>
+          </div>
+        </div>
+
+        <div class="shop-grid">
+          <article class="panel product reveal" data-category="nitro" data-name="Nitro Membership 3 Months Trial Code">
+            <div class="tag">Trial deal</div>
+            <h3>Nitro Membership 3 Months Trial Code</h3>
+            <p class="desc">Low-cost starter option for buyers looking for a cheaper entry deal.</p>
+            <div class="price-wrap"><span class="old-price">$5.00</span><span class="price">$3</span><span class="save">Low price</span></div>
+            <div class="muted">Estimated delivery: 5–15 min</div>
+            <ul class="clean">
+              <li>Quick handling</li>
+              <li>Clear confirmation flow</li>
+              <li>Support page access</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="nitro" data-name="Nitro Monthly">
+            <div class="tag">Popular</div>
+            <h3>Nitro Monthly</h3>
+            <p class="desc">Main monthly option with updated pricing for a more attractive standard offer.</p>
+            <div class="price-wrap"><span class="old-price">$9.99</span><span class="price">$7.5</span><span class="save">Discount active</span></div>
+            <div class="muted">Estimated delivery: 5–10 min</div>
+            <ul class="clean">
+              <li>Priority order handling</li>
+              <li>Fast update status</li>
+              <li>Easy support contact</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="nitro" data-name="Nitro Basic Monthly">
+            <div class="tag">Budget</div>
+            <h3>Nitro Basic Monthly</h3>
+            <p class="desc">Cheaper basic plan for buyers who want a lighter option at a lower cost.</p>
+            <div class="price-wrap"><span class="old-price">$4.99</span><span class="price">$3</span><span class="save">Lower now</span></div>
+            <div class="muted">Estimated delivery: 5–10 min</div>
+            <ul class="clean">
+              <li>Simple checkout</li>
+              <li>Useful starter pick</li>
+              <li>Support included</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="nitro" data-name="Nitro Yearly">
+            <div class="tag">Year plan</div>
+            <h3>Nitro Yearly</h3>
+            <p class="desc">Longer-term option with a stronger discount presentation for the yearly plan.</p>
+            <div class="price-wrap"><span class="old-price">$14.99</span><span class="price">$10</span><span class="save">Dropped price</span></div>
+            <div class="muted">Estimated delivery: 10–20 min</div>
+            <ul class="clean">
+              <li>Best for repeat buyers</li>
+              <li>Priority queue</li>
+              <li>Post-order assistance</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="nitro" data-name="Nitro Basic Yearly">
+            <div class="tag">Year basic</div>
+            <h3>Nitro Basic Yearly</h3>
+            <p class="desc">Lower-than-regular yearly basic plan to match the requested price ladder.</p>
+            <div class="price-wrap"><span class="old-price">$12.99</span><span class="price">$8</span><span class="save">Low price</span></div>
+            <div class="muted">Estimated delivery: 10–20 min</div>
+            <ul class="clean">
+              <li>Lower annual entry point</li>
+              <li>Simple value offer</li>
+              <li>Support available</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="boost" data-name="14 Boosts 1 Month">
+            <div class="tag">Boost pack</div>
+            <h3>14 Boosts • 1 Month</h3>
+            <p class="desc">Short-term boost pack with reduced pricing for buyers who need a lower-cost option.</p>
+            <div class="price-wrap"><span class="old-price">$8</span><span class="price">$5</span><span class="save">Reduced</span></div>
+            <div class="muted">Estimated delivery: 5–15 min</div>
+            <ul class="clean">
+              <li>Quick-turn pack</li>
+              <li>Compact price point</li>
+              <li>Support contact included</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="boost" data-name="14 Boosts 3 Months">
+            <div class="tag">Boost pack</div>
+            <h3>14 Boosts • 3 Months</h3>
+            <p class="desc">Longer boost package with a more noticeable bundled value feel.</p>
+            <div class="price-wrap"><span class="old-price">$19</span><span class="price">$15</span><span class="save">Bundle deal</span></div>
+            <div class="muted">Estimated delivery: 10–20 min</div>
+            <ul class="clean">
+              <li>Longer duration option</li>
+              <li>Better bundle framing</li>
+              <li>Priority handling</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="decor" data-name="Decor Pack A">
+            <div class="tag">Decoration</div>
+            <h3>Decor Pack A</h3>
+            <p class="desc">Decor option with the previous higher price crossed out and a lower current price shown.</p>
+            <div class="price-wrap"><span class="old-price">$12</span><span class="price">$8</span><span class="save">Now cheaper</span></div>
+            <div class="muted">Estimated delivery: 5–15 min</div>
+            <ul class="clean">
+              <li>Lower updated rate</li>
+              <li>Simple visual discount</li>
+              <li>Support included</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="decor" data-name="Decor Pack B">
+            <div class="tag">Decoration</div>
+            <h3>Decor Pack B</h3>
+            <p class="desc">Mid-tier decor option with a lower replacement price for easier comparison.</p>
+            <div class="price-wrap"><span class="old-price">$9</span><span class="price">$6</span><span class="save">Price cut</span></div>
+            <div class="muted">Estimated delivery: 5–15 min</div>
+            <ul class="clean">
+              <li>Affordable mid-tier pick</li>
+              <li>Cleaner pricing layout</li>
+              <li>Fast contact path</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="decor" data-name="Decor Pack C">
+            <div class="tag">Decoration</div>
+            <h3>Decor Pack C</h3>
+            <p class="desc">Entry-level decor option with the lowest revised price in the set.</p>
+            <div class="price-wrap"><span class="old-price">$5</span><span class="price">$3</span><span class="save">Low price</span></div>
+            <div class="muted">Estimated delivery: 5–15 min</div>
+            <ul class="clean">
+              <li>Budget-friendly option</li>
+              <li>Fast checkout path</li>
+              <li>Basic support access</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="gift" data-name="Gift Card 5 USD">
+            <div class="tag">Gift card</div>
+            <h3>Gift Card • $5</h3>
+            <p class="desc">Entry-value gift card option for smaller purchases or quick gifting.</p>
+            <div class="price-wrap"><span class="old-price">$6</span><span class="price">$5</span><span class="save">Quick use</span></div>
+            <div class="muted">Estimated delivery: 5–10 min</div>
+            <ul class="clean">
+              <li>Simple gift option</li>
+              <li>Useful starter value</li>
+              <li>Fast processing</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="gift" data-name="Gift Card 10 USD">
+            <div class="tag">Gift card</div>
+            <h3>Gift Card • $10</h3>
+            <p class="desc">Balanced gift card for flexible use inside a cleaner storefront flow.</p>
+            <div class="price-wrap"><span class="old-price">$12</span><span class="price">$10</span><span class="save">Popular</span></div>
+            <div class="muted">Estimated delivery: 5–10 min</div>
+            <ul class="clean">
+              <li>Mid-value pick</li>
+              <li>Gift-ready option</li>
+              <li>Fast support access</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="gift" data-name="Gift Card 25 USD">
+            <div class="tag">Gift card</div>
+            <h3>Gift Card • $25</h3>
+            <p class="desc">Higher-value gift card option for bigger orders and bundle-style purchases.</p>
+            <div class="price-wrap"><span class="old-price">$28</span><span class="price">$25</span><span class="save">Best value</span></div>
+            <div class="muted">Estimated delivery: 5–10 min</div>
+            <ul class="clean">
+              <li>Higher stored value</li>
+              <li>Useful for larger buys</li>
+              <li>Priority support route</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="setup" data-name="Basic Server Setup">
+            <div class="tag">Server setup</div>
+            <h3>Basic Server Setup</h3>
+            <p class="desc">Basic setup pack for channels, roles, and cleaner first-time server structure.</p>
+            <div class="price-wrap"><span class="old-price">$10</span><span class="price">$7</span><span class="save">Starter</span></div>
+            <div class="muted">Estimated delivery: 15–30 min</div>
+            <ul class="clean">
+              <li>Starter role structure</li>
+              <li>Channel arrangement</li>
+              <li>Simple setup support</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="setup" data-name="Premium Server Setup">
+            <div class="tag">Server setup</div>
+            <h3>Premium Server Setup</h3>
+            <p class="desc">More advanced setup for buyers who want a more polished and organized server feel.</p>
+            <div class="price-wrap"><span class="old-price">$20</span><span class="price">$15</span><span class="save">Premium</span></div>
+            <div class="muted">Estimated delivery: 20–40 min</div>
+            <ul class="clean">
+              <li>Advanced channel layout</li>
+              <li>Cleaner category structure</li>
+              <li>Priority support lane</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+
+          <article class="panel product reveal" data-category="setup" data-name="Role Channel Pack">
+            <div class="tag">Server setup</div>
+            <h3>Role + Channel Pack</h3>
+            <p class="desc">Focused setup product for communities that want roles and channels improved quickly.</p>
+            <div class="price-wrap"><span class="old-price">$9</span><span class="price">$6</span><span class="save">Quick setup</span></div>
+            <div class="muted">Estimated delivery: 10–20 min</div>
+            <ul class="clean">
+              <li>Role cleanup</li>
+              <li>Channel organization</li>
+              <li>Simple request flow</li>
+            </ul>
+            <a class="btn primary" href="#support">Buy now</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="page">
+      <div class="section" style="padding-top:74px;">
+        <div class="section-head reveal">
+          <div>
+            <div class="mini-tag">Support</div>
+            <h2 style="font-size:36px;margin-top:12px;">Support that stays visible and easy to reach</h2>
+          </div>
+          <p>The support page keeps things short and clear, showing response expectations, help flow, and FAQ sections in a more polished visual layout.</p>
+        </div>
+
+        <div class="contact-row reveal">
+          <a class="btn primary" href="#shop">Browse products</a>
+          <a class="btn secondary" href="mailto:support@dcmarketplace.example">Email support</a>
+          <a class="btn secondary" href="https://discord.com" target="_blank" rel="noopener noreferrer">Discord contact</a>
+        </div>
+
+        <div class="support-grid" style="margin-top:22px;">
+          <article class="panel support-card reveal">
+            <h3>Fast replies</h3>
+            <p class="muted">Average first response stays visible so customers know what support speed to expect.</p>
+          </article>
+          <article class="panel support-card reveal">
+            <h3>Clear guidance</h3>
+            <p class="muted">Messages and product cards direct buyers toward the support page without confusion.</p>
+          </article>
+          <article class="panel support-card reveal">
+            <h3>Premium feel</h3>
+            <p class="muted">The updated visual system adds smoother motion, hover depth, and a stronger storefront identity.</p>
+          </article>
+        </div>
+
+        <div class="faq reveal">
+          <details open>
+            <summary>How do I place an order?</summary>
+            <p class="muted">Choose a product on the shop page and use the support route to continue with order confirmation and delivery details.</p>
+          </details>
+          <details>
+            <summary>Why do some products show old and new prices?</summary>
+            <p class="muted">The layout highlights the requested lower prices while keeping the previous values visible for comparison.</p>
+          </details>
+          <details>
+            <summary>Was the review section added?</summary>
+            <p class="muted">No. The updated version keeps the site cleaner and does not include generated customer ratings or masked review names.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">DCMarketPlace © 2026 • Premium concept storefront with updated pricing and motion design.</footer>
+
+  <script>
+    const pages = document.querySelectorAll('.page');
+    const links = document.querySelectorAll('.nav-link');
+    const nav = document.getElementById('navbar');
+    const searchInput = document.getElementById('shopSearch');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const productCards = document.querySelectorAll('.product');
+
+    function renderRoute(){
+      const hash = window.location.hash || '#home';
+      pages.forEach(page => page.classList.toggle('active', '#' + page.id === hash));
+      links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === hash));
+      setTimeout(observeReveal, 50);
+    }
+
+    function filterProducts(){
+      const active = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+      const term = (searchInput?.value || '').toLowerCase().trim();
+      productCards.forEach(card => {
+        const name = (card.dataset.name || '').toLowerCase();
+        const category = card.dataset.category || '';
+        const categoryMatch = active === 'all' || category === active;
+        const textMatch = !term || name.includes(term);
+        card.style.display = categoryMatch && textMatch ? 'flex' : 'none';
+      });
+    }
+
+    links.forEach(link => link.addEventListener('click', () => setTimeout(renderRoute, 0)));
+    filterButtons.forEach(btn => btn.addEventListener('click', () => {
+      filterButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterProducts();
+    }));
+    if (searchInput) searchInput.addEventListener('input', filterProducts);
+    window.addEventListener('hashchange', renderRoute);
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 10));
+
+    function animateCount(el){
+      const target = parseFloat(el.dataset.target || '0');
+      const suffix = el.dataset.suffix || '';
+      const isDecimal = String(target).includes('.');
+      const duration = 1200;
+      let start = null;
+      function step(ts){
+        if(!start) start = ts;
+        const p = Math.min((ts - start) / duration, 1);
+        const value = target * (1 - Math.pow(1 - p, 3));
+        el.textContent = isDecimal ? value.toFixed(1) + suffix : Math.round(value).toLocaleString() + suffix;
+        if(p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    let counted = false;
+    function initCounters(){
+      if(counted) return;
+      document.querySelectorAll('.count').forEach(animateCount);
+      counted = true;
+    }
+
+    const observer = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          if(entry.target.querySelector('.count') || entry.target.classList.contains('stat-grid')) initCounters();
+        }
+      });
+    }, {threshold: .16});
+
+    function observeReveal(){
+      document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+    }
+
+    observeReveal();
+    renderRoute();
+    filterProducts();
+    setTimeout(initCounters, 700);
+  </script>
+</body>
+</html>
